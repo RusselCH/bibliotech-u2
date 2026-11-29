@@ -52,7 +52,7 @@ class LibroServiceMockitoTest {
         ReglaNegocioException error = assertThrows(ReglaNegocioException.class,
                 () -> libroService.registrar(new LibroRequest("978-1", "Otro", "Otro", 1)));
         // Assert
-        assertEquals("Ya existe un libro con el ISBN 978-1", error.getMessage());
+        assertEquals("El ISBN 978-1 ya está registrado en el catálogo", error.getMessage());
         verify(libroRepository, never()).save(any());
     }
 
