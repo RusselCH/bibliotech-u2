@@ -35,7 +35,7 @@ public class LibroService {
         validador.validar(datos);
         String isbn = datos.isbn().trim();
         if (libroRepository.existsByIsbn(isbn)) {
-            throw new ReglaNegocioException("Ya existe un libro con el ISBN " + isbn);
+            throw new ReglaNegocioException("El ISBN " + isbn + " ya está registrado en el catálogo");
         }
         Libro libro = new Libro(null, isbn, datos.titulo().trim(), datos.autor().trim(),
                 datos.ejemplaresDisponibles());
