@@ -1,9 +1,10 @@
+import { API_URL } from '../api.config';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { LibrosComponent } from './libros.component';
 
-const URL = 'http://localhost:8081/api/libros';
+const URL = `${API_URL}/libros`;
 
 describe('LibrosComponent (Pantalla 1 · Catálogo)', () => {
   let fixture: ComponentFixture<LibrosComponent>;
@@ -86,10 +87,10 @@ describe('LibrosComponent (Pantalla 1 · Catálogo)', () => {
     // Act
     component.registrar();
     http.expectOne({ method: 'POST', url: URL })
-      .flush({ mensaje: 'Ya existe un libro con el ISBN 978-1' }, { status: 400, statusText: 'Bad Request' });
+      .flush({ mensaje: 'El ISBN 978-1 ya está registrado en el catálogo' }, { status: 400, statusText: 'Bad Request' });
     fixture.detectChanges();
     // Assert
-    expect(html.querySelector('[data-cy="mensaje-error"]')?.textContent).toContain('Ya existe un libro');
+    expect(html.querySelector('[data-cy="mensaje-error"]')?.textContent).toContain('ya está registrado');
   });
 
   it('avisa si el backend no responde', () => {

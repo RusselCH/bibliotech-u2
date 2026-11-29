@@ -10,9 +10,9 @@ import pe.edu.upeu.bibliotech.model.Libro;
 import pe.edu.upeu.bibliotech.repository.EstudianteRepository;
 import pe.edu.upeu.bibliotech.repository.LibroRepository;
 
-/** Datos de ejemplo para el perfil "demo" (H2 en memoria): Cypress y Newman parten de aquí. */
+/** Datos de ejemplo para el perfil "dev" (H2 en memoria): Cypress y Newman parten de aquí. */
 @Configuration
-@Profile("demo")
+@Profile("dev")
 public class DatosDemo {
 
     @Bean

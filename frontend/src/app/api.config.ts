@@ -1,2 +1,4 @@
-/** URL base del backend Spring Boot. */
-export const API_URL = 'http://localhost:8081/api';
+import { environment } from '../environments/environment';
+
+/** URL base del backend Spring Boot (depende del entorno de compilación). */
+export const API_URL = environment.apiUrl;

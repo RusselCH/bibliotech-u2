@@ -3,14 +3,20 @@
   "private": true,
   "description": "Comandos de prueba de BiblioTech (Terminal > Run Task > npm)",
   "scripts": {
-    "01-backend-mvn-test": "cd backend && .\\mvnw.cmd -B test & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 01-mvn-test",
-    "02-backend-mvn-verify": "cd backend && .\\mvnw.cmd -B verify & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 02-mvn-verify",
-    "03-backend-levantar-api": "cd backend && .\\mvnw.cmd -B spring-boot:run -Dspring-boot.run.profiles=demo",
-    "04-frontend-npm-install": "cd frontend && npm install & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 04-npm-install",
-    "05-frontend-ng-test": "cd frontend && set \"CHROME_BIN=C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" && npx ng test --watch=false --code-coverage & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 05-ng-test",
-    "06-frontend-levantar": "cd frontend && npx ng serve",
-    "07-e2e-cypress": "cd e2e && npm install && npx cypress run & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 07-cypress",
-    "08-api-newman": "npx -y -p newman -p newman-reporter-htmlextra newman run postman\\coleccion.json -e postman\\entorno.json -r cli,htmlextra --reporter-htmlextra-export docs\\evidencias\\newman.html & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 08-newman",
-    "09-capturar-pantalla": "powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre manual-%RANDOM% -espera 6"
+    "00-docker-version": "docker version & docker compose version & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre u2-00-docker",
+    "01-backend-mvn-test": "cd backend && call .\\mvnw.cmd -B test & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 01-mvn-test",
+    "02-backend-mvn-verify": "cd backend && call .\\mvnw.cmd -B verify & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 02-mvn-verify",
+    "03-backend-levantar-api": "cd backend && call .\\mvnw.cmd -B spring-boot:run -Dspring-boot.run.profiles=dev",
+    "04-frontend-npm-install": "cd frontend && call npm install & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 04-npm-install",
+    "05-frontend-ng-test": "cd frontend && set \"CHROME_BIN=C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe\" && call npx ng test --watch=false --code-coverage & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 05-ng-test",
+    "06-frontend-levantar": "cd frontend && call npx ng serve",
+    "07-e2e-cypress": "cd e2e && call npm install && call npx cypress run & cd .. & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 07-cypress",
+    "08-api-newman": "call npx -y -p newman -p newman-reporter-htmlextra newman run postman\\coleccion.json -e postman\\entorno.json -r cli,htmlextra --reporter-htmlextra-export docs\\evidencias\\newman.html & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre 08-newman",
+    "09-capturar-pantalla": "powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre manual-%RANDOM% -espera 6",
+    "10-docker-compose-up": "(if not exist .env copy .env.example .env) & docker compose up -d --build --wait & docker compose ps & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre u2-10-compose-up",
+    "11-docker-compose-ps": "docker compose ps & docker images --filter reference=*bibliotech* & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre u2-11-compose-ps",
+    "12-docker-pull-ghcr": "docker pull ghcr.io/russelch/bibliotech-backend:1.0.0 & docker pull ghcr.io/russelch/bibliotech-frontend:1.0.0 & docker images --filter reference=ghcr.io/russelch/* & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre u2-12-docker-pull",
+    "13-docker-compose-down": "docker compose down",
+    "14-git-log-graph": "git log --graph --oneline --all --decorate -n 40 & powershell -NoProfile -ExecutionPolicy Bypass -File docs\\capturar.ps1 -nombre u2-14-git-log"
   }
 }

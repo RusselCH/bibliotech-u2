@@ -1,9 +1,10 @@
+import { API_URL } from '../api.config';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PrestamoService } from './prestamo.service';
 
-const API = 'http://localhost:8081/api';
+const API = API_URL;
 
 describe('PrestamoService (HttpTestingController)', () => {
   let service: PrestamoService;

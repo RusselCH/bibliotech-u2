@@ -1,0 +1,48 @@
+# Blueprint de Render: base de datos + backend + frontend con HTTPS.
+# Render despliega automáticamente cada vez que se integra en main (autoDeploy).
+# Las credenciales de la base de datos se inyectan con fromDatabase: no se escriben en ningún archivo.
+databases:
+  - name: bibliotech-db
+    plan: free
+    databaseName: bibliotech
+    user: bibliotech
+
+services:
+  - type: web
+    name: bibliotech-api
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/libros
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: DB_HOST
+        fromDatabase: { name: bibliotech-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: bibliotech-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: bibliotech-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: bibliotech-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: bibliotech-db, property: password }
+
+  - type: web
+    name: bibliotech-web
+    runtime: docker
+    plan: free
+    branch: main
+    autoDeploy: true
+    dockerContext: ./frontend
+    dockerfilePath: ./frontend/Dockerfile
+    healthCheckPath: /
+    envVars:
+      # URL pública HTTPS del backend (se completa en Render tras crear bibliotech-api)
+      - key: BACKEND_URL
+        sync: false
+      - key: BACKEND_HOST
+        sync: false

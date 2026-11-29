@@ -1,6 +1,6 @@
 # BiblioTech · Estrategia integral de pruebas del software
 
-Producto Académico U1 · Pruebas y Despliegue del Software · Universidad Peruana Unión
+Pruebas y Despliegue del Software · Universidad Peruana Unión · Productos Académicos U1 y U2
 
 Sistema de préstamos de biblioteca (Spring Boot 3 + Angular 19) con su estrategia de pruebas por niveles:
 JUnit 5, camino básico, Mockito, JaCoCo, @WebMvcTest, @SpringBootTest, Angular (TestBed /
@@ -57,8 +57,7 @@ mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=demo   # API en :8081 con H2
 
 Reporte de cobertura: `backend/target/site/jacoco-total/index.html`.
 
-Para usar PostgreSQL en lugar de H2, crear la base `bibliotech` y ejecutar sin perfil, definiendo
-`DB_URL`, `DB_USER` y `DB_PASSWORD` como variables de entorno (las credenciales no se guardan en el repositorio).
+Perfiles: `dev` (por defecto, H2) y `prod` (PostgreSQL; credenciales solo por variables de entorno `DB_URL` o `DB_HOST/DB_PORT/DB_NAME`, `DB_USER`, `DB_PASSWORD`).
 
 ### 2. Frontend
 
@@ -69,7 +68,7 @@ npx ng test --watch=false --code-coverage     # pruebas Angular (reporte en cove
 npx ng serve                                  # http://localhost:4200
 ```
 
-### 3. E2E con Cypress (backend en perfil demo + frontend levantados)
+### 3. E2E con Cypress (backend en perfil dev + frontend levantados)
 
 ```bash
 cd e2e
@@ -77,12 +76,51 @@ npm install
 npx cypress run
 ```
 
-### 4. API con Newman (backend en perfil demo)
+### 4. API con Newman (backend en perfil dev o Docker Compose)
 
 ```bash
 npm install -g newman
 newman run postman/coleccion.json -e postman/entorno.json
 ```
 
-> La colección y el flujo 3 de Cypress usan los datos de ejemplo del perfil `demo`
+> La colección y el flujo 3 de Cypress usan los datos de ejemplo (perfil `dev` o `db/data.sql` en prod)
 > (estudiante 2 INACTIVO, libro 3 sin ejemplares). Reinicie el backend para partir de cero.
+
+## Unidad 2 · Pipeline CI/CD y despliegue con contenedores
+
+```
+feature/* ──PR──▶ develop ──PR (release)──▶ main ──▶ cd.yml ──▶ GHCR (imágenes vX.Y.Z) + Render (HTTPS)
+     └── ci.yml en cada push y PR: mvn verify + JaCoCo · ng test · docker compose + Newman · SonarCloud
+```
+
+| Pieza | Archivo |
+|---|---|
+| Integración continua | `.github/workflows/ci.yml` |
+| Publicación de imágenes y verificación del despliegue | `.github/workflows/cd.yml` |
+| Rendimiento (JMeter) y seguridad (Trivy, npm audit) | `.github/workflows/calidad.yml`, `performance/` |
+| Contenedores | `backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`, `.env.example` |
+| Despliegue en la nube (Blueprint) | `render.yaml` |
+| Política de ramas y revisión | `docs/politica-de-ramas.md` |
+| Estrategia de entrega y rollback | `docs/estrategia-de-entrega.md` |
+
+### Levantar todo con Docker
+
+```bash
+cp .env.example .env          # cambiar la contraseña; .env nunca se sube
+docker compose up -d --build  # PostgreSQL + backend + frontend
+docker compose ps             # los tres contenedores activos
+# Frontend: http://localhost:4200   ·   API: http://localhost:8081/api/libros
+```
+
+### Imágenes publicadas
+
+```bash
+docker pull ghcr.io/russelch/bibliotech-backend:1.0.0
+docker pull ghcr.io/russelch/bibliotech-frontend:1.0.0
+```
+
+### Rendimiento local con JMeter
+
+```bash
+jmeter -n -t performance/bibliotech.jmx -Jusuarios=30 -Jrampa=10 -Jiteraciones=10 -l carga.jtl -e -o reporte
+```

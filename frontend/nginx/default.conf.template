@@ -1,0 +1,19 @@
+server {
+    listen       ${PORT};
+    server_name  _;
+    root         /usr/share/nginx/html;
+    index        index.html;
+
+    # El frontend llama a /api y Nginx lo reenvía al backend (mismo origen, sin CORS)
+    location /api/ {
+        proxy_pass            ${BACKEND_URL};
+        proxy_set_header      Host ${BACKEND_HOST};
+        proxy_ssl_server_name on;
+        proxy_read_timeout    90s;
+    }
+
+    # Rutas de Angular (/libros, /prestamos) siempre devuelven index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

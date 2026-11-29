@@ -1,0 +1,48 @@
+# BiblioTech: PostgreSQL + Spring Boot + Angular/Nginx
+# Uso: cp .env.example .env   (y cambiar la contraseña)  ->  docker compose up -d --build
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: bibliotech-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    image: ${REGISTRO:-ghcr.io/russelch}/bibliotech-backend:${VERSION:-local}
+    container_name: bibliotech-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${BACKEND_PORT:-8081}:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: ${REGISTRO:-ghcr.io/russelch}/bibliotech-frontend:${VERSION:-local}
+    container_name: bibliotech-frontend
+    environment:
+      BACKEND_URL: http://backend:8081
+      BACKEND_HOST: backend
+    ports:
+      - "${FRONTEND_PORT:-4200}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

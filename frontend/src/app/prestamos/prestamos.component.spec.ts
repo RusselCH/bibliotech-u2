@@ -1,10 +1,11 @@
+import { API_URL } from '../api.config';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PrestamosComponent } from './prestamos.component';
 import { Estudiante } from './prestamo.model';
 
-const API = 'http://localhost:8081/api';
+const API = API_URL;
 const libro = { id: 10, isbn: '978-1', titulo: 'Clean Code', autor: 'Robert C. Martin', ejemplaresDisponibles: 2 };
 const estudiante: Estudiante = { id: 1, dni: '70123456', nombre: 'Ana Quispe', estado: 'ACTIVO' };
 

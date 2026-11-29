@@ -1,3 +1,4 @@
+import { API_URL } from '../api.config';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -26,7 +27,7 @@ describe('LibroService (HttpTestingController)', () => {
     let recibidos: Libro[] = [];
     // Act
     service.listar().subscribe(l => (recibidos = l));
-    const req = http.expectOne('http://localhost:8081/api/libros');
+    const req = http.expectOne(`${API_URL}/libros`);
     req.flush(respuesta);
     // Assert
     expect(req.request.method).toBe('GET');
@@ -40,7 +41,7 @@ describe('LibroService (HttpTestingController)', () => {
     let creado: Libro | undefined;
     // Act
     service.registrar(nuevo).subscribe(l => (creado = l));
-    const req = http.expectOne('http://localhost:8081/api/libros');
+    const req = http.expectOne(`${API_URL}/libros`);
     req.flush({ ...nuevo, id: 7, estado: 'DISPONIBLE' }, { status: 201, statusText: 'Created' });
     // Assert
     expect(req.request.method).toBe('POST');
