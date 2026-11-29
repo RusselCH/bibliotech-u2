@@ -1,0 +1,72 @@
+name: CD
+
+# Publica las imágenes y despliega al integrar en main.
+# Una etiqueta vX.Y.Z publica además las imágenes con su versión semántica.
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRO: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  imagenes:
+    name: Construir y publicar en GHCR
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        servicio: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Iniciar sesión en GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # token temporal que crea GitHub
+      - name: Etiquetas (versión semántica, latest y commit)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRO }}/bibliotech-${{ matrix.servicio }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+      - name: Build y push
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.servicio }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.servicio }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.servicio }}
+
+  desplegar:
+    name: Verificar despliegue en Render (HTTPS)
+    needs: imagenes
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: ${{ vars.URL_FRONTEND }}
+    steps:
+      # Render despliega solo al integrar en main (render.yaml, autoDeploy).
+      # Este job espera a que la versión nueva responda por HTTPS.
+      - name: Prueba de humo sobre la URL pública
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS "${{ vars.URL_FRONTEND }}/api/libros" > /dev/null; then
+              echo "BiblioTech responde en ${{ vars.URL_FRONTEND }}"; exit 0
+            fi
+            echo "Esperando el despliegue ($i/40)..."; sleep 20
+          done
+          exit 1
