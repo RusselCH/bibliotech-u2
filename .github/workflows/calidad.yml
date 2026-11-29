@@ -1,0 +1,86 @@
+name: Rendimiento y seguridad
+
+# Se ejecuta al integrar en main o manualmente desde la pestaña Actions
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  rendimiento:
+    name: JMeter · 10, 30 y 50 usuarios
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Levantar BiblioTech con Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Instalar Apache JMeter 5.6.3
+        run: |
+          curl -fsSL https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-5.6.3.tgz | tar -xz
+          echo "$PWD/apache-jmeter-5.6.3/bin" >> "$GITHUB_PATH"
+      - name: Ejecutar los tres escenarios de carga
+        run: |
+          mkdir -p resultados
+          for u in 10 30 50; do
+            jmeter -n -t performance/bibliotech.jmx \
+              -Jusuarios=$u -Jrampa=10 -Jiteraciones=10 -Jhost=localhost -Jpuerto=8081 \
+              -l resultados/carga-$u.jtl -e -o resultados/reporte-$u
+          done
+      - name: Comprobar que los ejemplares quedan consistentes
+        run: |
+          curl -fsS http://localhost:8081/api/libros | python3 -c "
+          import sys, json
+          for l in json.load(sys.stdin):
+              if l['isbn'].startswith('PERF-'):
+                  print(l['isbn'], '->', l['ejemplaresDisponibles'], 'ejemplares (esperado 100000)')
+          " | tee resultados/consistencia.txt
+      - name: Resumen (umbrales del curso)
+        run: python3 performance/resumen.py resultados >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reportes-jmeter
+          path: resultados
+
+  seguridad:
+    name: Escaneo de dependencias (Trivy + npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Escanear dependencias Maven del backend con Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          scanners: vuln
+          format: table
+          output: trivy-backend.txt
+          exit-code: "0"
+      - name: Escanear también en formato JSON
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: backend
+          scanners: vuln
+          format: json
+          output: trivy-backend.json
+          exit-code: "0"
+          skip-setup-trivy: true
+      - name: npm audit del frontend (solo producción)
+        working-directory: frontend
+        run: npm audit --omit=dev --json > ../npm-audit-frontend.json || true
+      - name: Resumen de hallazgos
+        run: python3 performance/resumen_seguridad.py trivy-backend.json npm-audit-frontend.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reportes-seguridad
+          path: |
+            trivy-backend.txt
+            trivy-backend.json
+            npm-audit-frontend.json
