@@ -56,8 +56,8 @@ jobs:
       - name: Escanear dependencias Maven del backend con Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          scan-type: fs
-          scan-ref: backend
+          scan-type: image
+          image-ref: ghcr.io/russelch/bibliotech-backend:1.0.0
           scanners: vuln
           format: table
           output: trivy-backend.txt
@@ -65,8 +65,8 @@ jobs:
       - name: Escanear también en formato JSON
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          scan-type: fs
-          scan-ref: backend
+          scan-type: image
+          image-ref: ghcr.io/russelch/bibliotech-backend:1.0.0
           scanners: vuln
           format: json
           output: trivy-backend.json
